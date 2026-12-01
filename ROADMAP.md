@@ -1,0 +1,68 @@
+# ROADMAP: ml-serving-platform
+
+Estimates assume about 10 hours a week. "Candidate" marks core work the candidate writes.
+
+| # | Milestone | Est. | Status |
+|---|---|---|---|
+| M0 | Setup and demo models | 1 wk | Not started |
+| M1 | Serving API | 2 wk | Not started |
+| M2 | Kubernetes deployment (local) | 2 wk | Not started |
+| M3 | Monitoring and drift detection | 2 wk | Not started |
+| M4 | Retraining and promotion loop | 2 wk | Not started |
+| M5 | Managed cluster on AWS EKS | 1 wk | Not started |
+| M6 | Write-up | 1 wk | Not started |
+| (opt.) | Serve one of the candidate's own models | — | Optional, candidate starts it |
+
+## M0: Setup and demo models
+
+- Repository, CI, local `kind` cluster, MLflow server (docker-compose or in-cluster).
+- Demo models: a public pretrained segmentation checkpoint for driving scenes from the Hugging Face Hub (e.g. a SegFormer fine-tuned on Cityscapes), wrapped as an MLflow pyfunc model with pre- and post-processing inside. A second, different public model to prove the platform is model-agnostic.
+- Demo data for drift: a public driving dataset with day / night or weather variation (e.g. ACDC or a BDD100K subset), respecting licences.
+
+Done when: both demo models are registered in MLflow and load in a Python shell.
+
+## M1: Serving API
+
+- Candidate: FastAPI service that loads the current champion from the registry, validates input against the model signature, returns predictions; health and readiness endpoints; model name and version in every response.
+- Docker image; unit and integration tests; a load test with latency p50 / p95.
+
+Done when: `docker run` serves predictions for either demo model by configuration only, and tests pass in CI.
+
+## M2: Kubernetes deployment (local)
+
+- Deployment, Service, ConfigMap / Secret, readiness and liveness probes, resource requests and limits.
+- Kustomize or Helm; rolling update with zero downtime demonstrated.
+- Optional: Horizontal Pod Autoscaler on CPU.
+
+Done when: the service runs on `kind`, survives a pod kill, and rolls to a new image without dropped requests.
+
+## M3: Monitoring and drift detection
+
+- Prometheus metrics (request rate, latency, errors, model version); Grafana dashboard.
+- Prediction logging: input statistics and lightweight image features (brightness, contrast, encoder embedding) plus output class distributions.
+- Candidate: drift detection against a configured reference set (e.g. daytime, clear) with Evidently; choose thresholds; raise an alert.
+- Demonstration: replay a stream that shifts from day to night or rain and show the drift being detected.
+
+Done when: the dashboard shows the shift and an alert fires at a documented threshold.
+
+## M4: Retraining and promotion loop
+
+- Pipeline (Prefect flow or Kubernetes Job), triggered by a drift alert or manually: fine-tunes the model on labelled data from the shifted condition, evaluates against the champion on reference and shifted data.
+- Candidate: promotion logic — the challenger becomes champion only if it is better on the shifted data without regressing on the reference data; registry aliases updated; serving picks up the new champion via rolling update.
+- Training may run on Colab / Kaggle with the pipeline registering the result. State clearly in the README which steps are automated and which are manual.
+
+Done when: one full loop (drift → retrain → evaluate → promote → serve) is demonstrated end to end and documented.
+
+## M5: Managed cluster on AWS EKS
+
+- Terraform for a minimal EKS cluster; deploy the same manifests; run the demo; record cost; `terraform destroy` the same day. Budget cap agreed in advance.
+
+Done when: the demo ran on EKS, with screenshots and cost recorded in the README.
+
+## M6: Write-up
+
+- README: architecture diagram, demo walkthrough, what is and is not automated, lessons learned.
+
+## Optional: serve one of the candidate's own models
+
+The candidate provides an MLflow pyfunc model from another project. Register it, run the acceptance check (loads, predicts on its example input, latency measured), configure its drift reference, promote it through the normal loop. Should need configuration only, no code changes.
