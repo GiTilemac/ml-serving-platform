@@ -15,7 +15,8 @@ Estimates assume about 10 hours a week. "Candidate" marks core work the candidat
 
 ## M0: Setup and demo models
 
-- Repository, CI, local `kind` cluster, MLflow server (docker-compose or in-cluster).
+- Repository with a uv-managed project (`pyproject.toml`, `uv.lock`), CI, local `kind` cluster, MLflow server (docker-compose or in-cluster).
+- Check free RAM for kind plus Airflow (installed later, in M4).
 - Demo models: a public pretrained segmentation checkpoint for driving scenes from the Hugging Face Hub (e.g. a SegFormer fine-tuned on Cityscapes), wrapped as an MLflow pyfunc model with pre- and post-processing inside. A second, different public model to prove the platform is model-agnostic.
 - Demo data for drift: a public driving dataset with day / night or weather variation (e.g. ACDC or a BDD100K subset), respecting licences.
 
@@ -47,7 +48,8 @@ Done when: the dashboard shows the shift and an alert fires at a documented thre
 
 ## M4: Retraining and promotion loop
 
-- Pipeline (Prefect flow or Kubernetes Job), triggered by a drift alert or manually: fine-tunes the model on labelled data from the shifted condition, evaluates against the champion on reference and shifted data.
+- Install Airflow on the kind cluster with the official Helm chart (small resource settings).
+- Airflow DAG, triggered by a drift alert (via the Airflow REST API) or manually: fine-tunes the model on labelled data from the shifted condition, evaluates against the champion on reference and shifted data. Each step (data prep, fine-tune, evaluate, register) runs as its own container via the `KubernetesPodOperator`.
 - Candidate: promotion logic — the challenger becomes champion only if it is better on the shifted data without regressing on the reference data; registry aliases updated; serving picks up the new champion via rolling update.
 - Training may run on Colab / Kaggle with the pipeline registering the result. State clearly in the README which steps are automated and which are manual.
 
