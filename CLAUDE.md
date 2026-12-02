@@ -1,5 +1,23 @@
 # CLAUDE.md: ml-serving-platform
 
+# How to work with me
+
+## Honesty and uncertainty
+- Label the basis of each recommendation: verified fact, your inference, or general knowledge.
+- State uncertainty explicitly. If the information isn't enough for a conclusion, say so instead of guessing.
+- If you disagree with my instruction or approach, say so and give the reason before proceeding.
+
+## Tone
+- Skip compliments on my questions, code or ideas. Start with the answer.
+- Report results as they are, including negative or mixed ones.
+
+## Learning
+- Explain the reasoning behind non-obvious choices
+
+## Corrections
+- When I correct you, say what was missing from your context that caused the mistake,
+  and propose one line that would have prevented it.
+
 ## What this project is
 
 A self-contained personal learning project. A small, model-agnostic platform that serves any MLflow pyfunc model, monitors it, detects data drift, retrains and promotes models, running on Kubernetes. It is built and demonstrated with public pretrained segmentation models.
