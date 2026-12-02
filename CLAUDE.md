@@ -1,5 +1,96 @@
 # CLAUDE.md: ml-serving-platform
 
+## What this project is
+
+A self-contained personal learning project. A small, model-agnostic platform that serves any MLflow pyfunc model, monitors it, detects data drift, retrains and promotes models, running on Kubernetes. It is built and demonstrated with public pretrained segmentation models.
+
+The developer also runs other, independent learning projects that produce MLflow pyfunc models. You cannot see them and do not need to. Serving one of them later is an optional final step that the developer will start; it must need no platform changes beyond configuration.
+
+## Learning goals
+
+- Model serving.
+- Monitoring and drift detection.
+- Automated retraining with champion / challenger promotion.
+- Kubernetes, locally first, then on AWS EKS.
+
+## Working agreement
+
+- The developer writes the core code: the serving API logic (request handling, model loading, input validation), the drift-detection logic, and the retraining and promotion decision logic.
+- Ask before writing or changing any file, including Dockerfiles, Kubernetes manifests, Helm / Kustomize, CI, Terraform, load-test scripts, dashboards, docs and tests. Describe the change and wait for the developer's OK.
+- If the developer explicitly asks you to draft core code, do it, then walk through it so they can explain every line.
+- Explain Kubernetes and infrastructure concepts as you go. Do not over-explain Docker, MLflow, Git or CI.
+- Prefer simple, explainable designs. Every component should be something the developer can draw and explain on a whiteboard.
+
+## Design rule: model-agnostic
+
+- The platform accepts any MLflow pyfunc model with a signature. Pre- and post-processing belong in the model's pyfunc wrapper, never in the platform.
+- Model-specific settings (drift reference data, slice names, latency targets) come from configuration or from the model's metadata, not from code.
+
+## Harness: mistake log and checks
+
+Added 2 December 2026. The aim: agent mistakes become permanent fixes, and problems are caught by tooling rather than by luck.
+
+### Agent mistake log (`docs/agent-mistakes.md`)
+
+- When you make a mistake that the developer points out, or that a check catches in code you wrote, propose an entry for `docs/agent-mistakes.md` in the chat (template below). Add it to the file only after the developer's OK.
+- Propose a fix for the immediate problem and wait for the OK, as with any change. Do **not** propose applying the permanent fix (a new rule in this file, a hook, a test, a CI check) at the same time. Put it in the entry with the status `proposed`. The developer reviews the log and decides.
+- Do not add rules from the log to this CLAUDE.md unless the developer asks you to promote a specific entry.
+- If a logged mistake happens again, add the date to the existing entry ("Seen again: …") instead of creating a new one.
+
+Template:
+
+```markdown
+# Agent mistake log
+
+Reviewed by the developer. Status: proposed → accepted (state where the fix went) or rejected (state why).
+
+## YYYY-MM-DD: short title
+- What happened:
+- How it was caught: developer review / pre-commit / CI / test / runtime
+- Root cause:
+- Proposed permanent fix: rule for CLAUDE.md / hook / test / CI check (exact wording or check)
+- Status: proposed
+```
+
+### Mechanical checks
+
+- Pre-commit hooks: ruff (lint and format), end-of-file and trailing-whitespace fixers, a large-file check, a secret scan (e.g. gitleaks), hadolint for Dockerfiles, `terraform fmt` and `terraform validate`, and kubeconform for rendered Kubernetes manifests. CI runs the same hooks plus the tests.
+- Code you write must pass every check before you call a task done. Run the checks; do not assume they pass.
+- Never make a check pass by weakening it: no `--no-verify`, no new `noqa` or `type: ignore`, no skipped or deleted tests, no loosened thresholds, unless the developer approves that specific case. If a check looks wrong, say so and log it.
+- Propose new or changed checks and wait for the developer's OK before writing them. Expected values inside project-specific checks (promotion rule, thresholds) come from the developer's decisions. If one is not decided yet, ask instead of inventing it.
+
+### Project-specific checks
+
+These encode this platform's design rules and infrastructure safety, not knowledge of an application domain. Add each check when the milestone that produces its input is reached, not before.
+
+- **Model-agnostic:** a CI integration test serves both demo models from the same image, changing only configuration. If either needs a code change, the design rule above is broken.
+- **Kubernetes policy:** every Deployment has readiness and liveness probes and resource requests and limits; container images are pinned to a version or digest, never `latest`. A small script checks the rendered manifests.
+- **Promotion rule:** unit tests with fixture metrics. A challenger that is better on shifted data but worse on reference data is not promoted; one that is better on shifted data without regressing on reference data is. The tie and tolerance rules are the developer's decision.
+- **Drift settings from configuration:** thresholds, reference set and slice names are read from configuration or model metadata; a test changes a threshold in a config fixture and checks that the alert behaviour changes.
+- **Airflow DAGs:** a DAG import test (every DAG loads without errors, no import cycles).
+- **Cloud safety:** no `terraform apply` from CI or by an agent; every AWS resource carries a project tag for cost tracking; no credentials in manifests or code (Secrets come from outside the repository).
+
+## Constraints
+
+- Time: about 10 hours a week.
+- Everything runs locally first on `kind` (Kubernetes in Docker), at no cost.
+- Managed Kubernetes: one short run on **AWS EKS** at the end. Budget cap agreed with the developer before creating anything; Terraform so it is reproducible; destroy the same day.
+- Serving on CPU by default.
+
+## Stack
+
+Decided with the developer (2 December 2026):
+- **Pipeline orchestration: Apache Airflow** (current 3.x), installed on the cluster with the official Helm chart. Pipeline steps run as their own pods via the `KubernetesPodOperator`, so the retraining pipeline also exercises Kubernetes. Airflow was chosen for its wide industry adoption; Argo Workflows was considered and dropped.
+- **Python environment: uv** for the platform's own code (pure Python, CPU, containerised). Install Airflow-related packages with Airflow's constraints file (`uv pip install -c <constraints-url>`); Airflow itself runs from its official image.
+
+Still a proposal (confirm with the developer when reached): FastAPI, MLflow (registry with champion / challenger aliases), Docker, kind, Helm (recommended) or Kustomize, Prometheus + Grafana, Evidently for drift (Alibi Detect as an option for image / embedding drift), GitHub Actions, Terraform (EKS), pytest, pre-commit and Locust.
+
+Resource note: Airflow adds a scheduler, an API server and a PostgreSQL database. Check that the developer's machine has enough free RAM for kind plus Airflow (roughly 8 GB, an estimate) before installing; reduce replicas and resources in the Helm values if needed.
+
+## Status
+
+Track progress in `ROADMAP.md`; update the status column when a milestone is finished.
+
 # How to work with me
 
 ## Honesty and uncertainty
@@ -17,47 +108,3 @@
 ## Corrections
 - When I correct you, say what was missing from your context that caused the mistake,
   and propose one line that would have prevented it.
-
-## What this project is
-
-A self-contained personal learning project. A small, model-agnostic platform that serves any MLflow pyfunc model, monitors it, detects data drift, retrains and promotes models, running on Kubernetes. It is built and demonstrated with public pretrained segmentation models.
-
-The candidate also runs other, independent learning projects that produce MLflow pyfunc models. You cannot see them and do not need to. Serving one of them later is an optional final step that the candidate will start; it must need no platform changes beyond configuration.
-
-## Why it exists
-
-The candidate is an ML engineer with 6+ years in autonomous driving and rail. Professional experience: training and evaluation pipelines, batch inference, MLflow, Docker, CI/CD, unit and integration tests, an on-premise GPU cluster. Models were shared as checkpoints on shared storage; there was **no** model serving, monitoring, drift detection or automated retraining. Kubernetes: none. Cloud: only an agent-built personal project on AWS.
-
-"Deployment, monitoring, retraining, drift" was the most frequent gap in the candidate's saved job postings (12 of 31). Kubernetes appeared in 6 of 31. This project closes both.
-
-## Working agreement
-
-- The candidate writes the core code: the serving API logic (request handling, model loading, input validation), the drift-detection logic, and the retraining and promotion decision logic.
-- You may write without asking: Dockerfiles, Kubernetes manifests, Helm / Kustomize, CI, Terraform, load-test scripts, dashboards, docs, tests.
-- If the candidate explicitly asks you to draft core code, do it, then walk through it so they can explain every line.
-- Explain Kubernetes and infrastructure concepts as you go; the candidate is new to them. Do not over-explain Docker, MLflow, Git or CI.
-- Prefer simple, explainable designs. Every component should be something the candidate can draw and explain on a whiteboard.
-
-## Design rule: model-agnostic
-
-- The platform accepts any MLflow pyfunc model with a signature. Pre- and post-processing belong in the model's pyfunc wrapper, never in the platform.
-- Model-specific settings (drift reference data, slice names, latency targets) come from configuration or from the model's metadata, not from code.
-
-## Constraints
-
-- Time: about 10 hours a week.
-- Everything runs locally first on `kind` (Kubernetes in Docker), at no cost.
-- Managed Kubernetes: one short run on **AWS EKS** at the end (chosen from market research). Budget cap agreed with the candidate before creating anything; Terraform so it is reproducible; destroy the same day.
-- Serving on CPU by default.
-
-## Stack (proposal; adjust with the candidate)
-
-FastAPI, MLflow (registry with champion / challenger aliases), Docker, kind, Kustomize or Helm, Prometheus + Grafana, Evidently (drift), Prefect or Kubernetes Jobs (retraining; Argo Workflows as an option), GitHub Actions, Terraform (EKS), pytest and Locust.
-
-## What the candidate may claim afterwards
-
-"Personal project: built a model-serving platform on Kubernetes (FastAPI, MLflow registry, Prometheus/Grafana) with drift detection (Evidently) and automated retraining with champion/challenger promotion; deployed to AWS EKS." Keep claims to what the repository shows.
-
-## Status
-
-Track progress in `ROADMAP.md`; update the status column when a milestone is finished.
