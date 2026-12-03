@@ -4,7 +4,7 @@ Estimates assume about 10 hours a week. "Developer" marks core work the develope
 
 | # | Milestone | Est. | Status |
 |---|---|---|---|
-| M0 | Setup and demo models | 1 wk | Not started |
+| M0 | Setup and demo models | 1 wk | In progress |
 | M1 | Serving API | 2 wk | Not started |
 | M2 | Kubernetes deployment (local) | 2 wk | Not started |
 | M3 | Monitoring and drift detection | 2 wk | Not started |
@@ -19,7 +19,7 @@ Project-specific checks (see CLAUDE.md, "Harness") are added in the milestone th
 
 - Repository with a uv-managed project (`pyproject.toml`, `uv.lock`), CI, local `kind` cluster, MLflow server (docker-compose or in-cluster).
 - Harness: pre-commit hooks mirrored in CI, `agent-mistakes.md` (one log at the repo root, shared with the planning chat for now).
-- Check free RAM for kind plus Airflow (installed later, in M4).
+- Free RAM for kind plus Airflow (Airflow installed later, in M4): checked 2026-12-03: 7.6 GB RAM in total (about 4.4 GB available with normal desktop use), 20 GB free disk. Below the ~8 GB estimate for kind plus Airflow. M4 needs lean Airflow Helm values, or other components stopped while Airflow runs.
 - Demo models: a public pretrained segmentation checkpoint for driving scenes from the Hugging Face Hub (e.g. a SegFormer fine-tuned on Cityscapes), wrapped as an MLflow pyfunc model with pre- and post-processing inside. A second, different public model to prove the platform is model-agnostic.
 - Demo data for drift: a public driving dataset with day / night or weather variation (e.g. ACDC or a BDD100K subset), respecting licences.
 
