@@ -30,9 +30,9 @@ The developer also runs other, independent learning projects that produce MLflow
 
 Added 2 December 2026. The aim: agent mistakes become permanent fixes, and problems are caught by tooling rather than by luck.
 
-### Agent mistake log (`docs/agent-mistakes.md`)
+### Agent mistake log (`agent-mistakes.md`)
 
-- When you make a mistake that the developer points out, or that a check catches in code you wrote, propose an entry for `docs/agent-mistakes.md` in the chat (template below). Add it to the file only after the developer's OK.
+- When you make a mistake that the developer points out, or that a check catches in code you wrote, propose an entry for `agent-mistakes.md` in the chat (template below). Add it to the file only after the developer's OK.
 - Propose a fix for the immediate problem and wait for the OK, as with any change. Do **not** propose applying the permanent fix (a new rule in this file, a hook, a test, a CI check) at the same time. Put it in the entry with the status `proposed`. The developer reviews the log and decides.
 - Do not add rules from the log to this CLAUDE.md unless the developer asks you to promote a specific entry.
 - If a logged mistake happens again, add the date to the existing entry ("Seen again: …") instead of creating a new one.

@@ -18,7 +18,7 @@ Project-specific checks (see CLAUDE.md, "Harness") are added in the milestone th
 ## M0: Setup and demo models
 
 - Repository with a uv-managed project (`pyproject.toml`, `uv.lock`), CI, local `kind` cluster, MLflow server (docker-compose or in-cluster).
-- Harness: pre-commit hooks mirrored in CI, `docs/agent-mistakes.md` from the template in CLAUDE.md.
+- Harness: pre-commit hooks mirrored in CI, `agent-mistakes.md` (one log at the repo root, shared with the planning chat for now).
 - Check free RAM for kind plus Airflow (installed later, in M4).
 - Demo models: a public pretrained segmentation checkpoint for driving scenes from the Hugging Face Hub (e.g. a SegFormer fine-tuned on Cityscapes), wrapped as an MLflow pyfunc model with pre- and post-processing inside. A second, different public model to prove the platform is model-agnostic.
 - Demo data for drift: a public driving dataset with day / night or weather variation (e.g. ACDC or a BDD100K subset), respecting licences.
