@@ -18,3 +18,10 @@ Reviewed by the developer. Status: proposed → accepted (state where the fix we
 - Root cause: no rule on pacing; Claude optimised for completeness over reviewability.
 - Proposed permanent fix: rule for CLAUDE.md: "For multi-part plans, present one topic at a time and wait for the developer's response before the next."
 - Status: proposed
+
+## 2026-12-03: Claimed `pre-commit run --all-files` checks every hook against the whole repo
+- What happened: Claude said `run --all-files` checks the whole repo; the gitleaks hook only scans staged changes (`gitleaks git --pre-commit --staged`), so its "Passed" covered nothing.
+- How it was caught: Claude, while reading the hook definition to design CI. Fix applied: CI runs a separate full-history gitleaks scan.
+- Root cause: assumed hook behaviour from the pre-commit default instead of reading the hook's `entry`.
+- Proposed permanent fix: rule for CLAUDE.md: "Before explaining what a hook or CI step checks, read its definition (entry, args, pass_filenames)."
+- Status: proposed
