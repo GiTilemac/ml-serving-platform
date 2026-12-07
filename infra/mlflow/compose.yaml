@@ -1,0 +1,25 @@
+name: ml-serving-mlflow
+services:
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v3.18.0@sha256:257204c77980b0f3450a26eb6089e487603fcdd4509529eadaf88f90669f5c13
+    command: >
+      mlflow server
+      --host 0.0.0.0
+      --port 5000
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --artifacts-destination /mlflow/artifacts
+      --workers 1
+    environment:
+      MLFLOW_SERVER_ENABLE_JOB_EXECUTION: "false"  # unused here; saves about 1.1 GB RAM
+    ports:
+      - "127.0.0.1:5000:5000"  # no login, so this laptop only
+    volumes:
+      - mlflow-data:/mlflow
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+volumes:
+  mlflow-data:
