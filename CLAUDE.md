@@ -2,7 +2,7 @@
 
 ## What this project is
 
-A self-contained personal learning project. A small, model-agnostic platform that serves any MLflow pyfunc model, monitors it, detects data drift, retrains and promotes models, running on Kubernetes. It is built and demonstrated with public pretrained segmentation models.
+A self-contained personal learning project. A small, model-agnostic platform that serves any MLflow pyfunc model, monitors it, detects data drift, retrains and promotes models, running on Kubernetes. It is built and demonstrated with two demo models: a public pretrained segmentation model and a small tabular classifier.
 
 The developer also runs other, independent learning projects that produce MLflow pyfunc models. You cannot see them and do not need to. Serving one of them later is an optional final step that the developer will start; it must need no platform changes beyond configuration.
 
