@@ -25,3 +25,4 @@ Reviewed by the developer. Status: proposed → accepted (state where the fix we
 - Root cause: assumed hook behaviour from the pre-commit default instead of reading the hook's `entry`.
 - Proposed permanent fix: rule for CLAUDE.md: "Before explaining what a hook or CI step checks, read its definition (entry, args, pass_filenames)."
 - Status: proposed
+- Seen again: 2026-12-07, `check-added-large-files` also checks only staged files by default, so it did nothing in CI. Fix applied: `--enforce-all`.
