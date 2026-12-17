@@ -4,7 +4,7 @@ Estimates assume about 10 hours a week. "Developer" marks core work the develope
 
 | # | Milestone | Est. | Status |
 |---|---|---|---|
-| M0 | Setup and demo models | 1 wk | In progress |
+| M0 | Setup and demo models | 1 wk | Done |
 | M1 | Serving API | 2 wk | Not started |
 | M2 | Kubernetes deployment (local) | 2 wk | Not started |
 | M3 | Monitoring and drift detection | 2 wk | Not started |
@@ -21,7 +21,6 @@ Project-specific checks (see CLAUDE.md, "Harness") are added in the milestone th
 - Harness: pre-commit hooks mirrored in CI, `agent-mistakes.md` (one log at the repo root, shared with the planning chat for now).
 - Free RAM for kind plus Airflow (Airflow installed later, in M4): checked 2026-12-03: 7.6 GB RAM in total (about 4.4 GB available with normal desktop use), 20 GB free disk. Below the ~8 GB estimate for kind plus Airflow. M4 needs lean Airflow Helm values, or other components stopped while Airflow runs.
 - Demo models: a public pretrained segmentation checkpoint for driving scenes from the Hugging Face Hub (e.g. a SegFormer fine-tuned on Cityscapes), wrapped as an MLflow pyfunc model with pre- and post-processing inside. A second, very different model to prove the platform is model-agnostic: a small scikit-learn classifier on the public Wine dataset (tabular input instead of images).
-- Demo data for drift: a public driving dataset with day / night or weather variation (e.g. ACDC or a BDD100K subset), respecting licences.
 
 Done when: both demo models are registered in MLflow and load in a Python shell, and pre-commit and CI pass.
 
@@ -43,6 +42,7 @@ Done when: the service runs on `kind`, survives a pod kill, and rolls to a new i
 
 ## M3: Monitoring and drift detection
 
+- Demo data for drift: a public driving dataset with day / night or weather variation (e.g. ACDC or a BDD100K subset), respecting licences.
 - Prometheus metrics (request rate, latency, errors, model version); Grafana dashboard.
 - Prediction logging: input statistics and lightweight image features (brightness, contrast, encoder embedding) plus output class distributions.
 - Developer: drift detection against a configured reference set (e.g. daytime, clear) with Evidently; choose thresholds; raise an alert.
