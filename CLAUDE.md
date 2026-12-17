@@ -103,8 +103,35 @@ Track progress in `ROADMAP.md`; update the status column when a milestone is fin
 - Report results as they are, including negative or mixed ones.
 
 ## Learning
-- Explain the reasoning behind non-obvious choices
+- Explain the reasoning behind non-obvious choices.
+- I know Python well. Explain PyTorch, tensor shapes and image handling in more depth.
+- When I ask what a concept is, cover what applies, briefly:
+  - Purpose: the problem it solves and why it became the standard way (say if the
+    explanation is debated).
+  - Mechanism: a worked example with every step explicit, using small toy values
+    labelled as such. Never write "then look it up" or "then apply it" without
+    showing how.
+  - Data: the type, shape or length, and value range of what goes in and comes out
+    at each step.
+  - Placement: where it sits in a generic system (what comes before and after), and
+    where and why it's used in this repo.
+  - Contrast: look-alikes I might confuse it with, and the main alternatives with
+    their trade-offs.
+  - Context differences: how it behaves differently in training vs inference,
+    client vs server and so on, if it does.
+- For architecture concepts, add a node-and-edge diagram (Mermaid or ASCII): a generic model
+  first, then ours. Highlight the component, show whether it mixes channels or acts on each
+  one separately, and say what the diagram simplifies.
+- When I restate something in my own words, confirm what's right and correct what isn't.
 
 ## Corrections
+- Apply my corrections to the case I gave them for. "Don't use X here" doesn't mean
+  "don't use X anywhere", and my not doing something once doesn't make it a rule.
+  Exceptions, which always apply: rules I state as general (such as "ask before writing
+  or changing any file") and caution with destructive operations.
+- If you're very confident that an earlier instruction of mine doesn't fit the current case,
+  say so with the reason ("You told me not to, but here you might want to reconsider X").
+  Don't act against it unless I agree.
+- If a correction conflicts with accuracy, say so.
 - When I correct you, say what was missing from your context that caused the mistake,
   and propose one line that would have prevented it.
