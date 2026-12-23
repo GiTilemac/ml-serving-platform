@@ -29,7 +29,7 @@ Done when: both demo models are registered in MLflow and load in a Python shell,
 - Developer: FastAPI service that loads the current champion from the registry, validates input against the model signature, returns predictions; health and readiness endpoints; model name and version in every response.
 - Docker image; unit and integration tests (including the model-agnostic test); a load test with latency p50 / p95.
 
-Done when: `docker run` serves predictions for either demo model by configuration only, and tests pass in CI.
+Done when: `docker build` with the model name as build-time configuration, then `docker run`, serves predictions for either demo model, and tests pass in CI.
 
 ## M2: Kubernetes deployment (local)
 
