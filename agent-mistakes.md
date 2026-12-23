@@ -26,3 +26,17 @@ Reviewed by the developer. Status: proposed → accepted (state where the fix we
 - Proposed permanent fix: rule for CLAUDE.md: "Before explaining what a hook or CI step checks, read its definition (entry, args, pass_filenames)."
 - Status: proposed
 - Seen again: 2026-12-07, `check-added-large-files` also checks only staged files by default, so it did nothing in CI. Fix applied: `--enforce-all`.
+
+## 2026-12-23: Check command would have discarded the developer's uncommitted edit
+- What happened: a read-only check of `ci.yaml` ended with `git checkout -- .github/workflows/ci.yaml`, which would have reverted the developer's uncommitted changes.
+- How it was caught: runtime (Claude Code auto-mode classifier blocked the command)
+- Root cause: added a "clean up after myself" revert without checking `git status` for the developer's own edits.
+- Proposed permanent fix: rule for CLAUDE.md: "Never run `git checkout --`, `git restore` or `git stash` on files with uncommitted changes unless the developer asks."
+- Status: proposed
+
+## 2026-12-23: Overstated what `cancel-in-progress: false` guarantees
+- What happened: said that with `cancel-in-progress: false` on `main`, "every merged commit gets a full result". A concurrency group holds at most one running and one pending run, so a newer pending run cancels the older pending one (three quick merges: the middle run never runs).
+- How it was caught: self-correction while answering a follow-up question
+- Root cause: described a GitHub Actions setting from memory and left out its edge case. Related to the 2026-12-03 entry (tool behaviour stated without reading its definition).
+- Proposed permanent fix: rule for CLAUDE.md: "Before stating what a GitHub Actions setting guarantees, check its edge cases in GitHub's docs."
+- Status: proposed
