@@ -15,6 +15,16 @@ Estimates assume about 10 hours a week. "Developer" marks core work the develope
 
 Project-specific checks (see CLAUDE.md, "Harness") are added in the milestone that produces their input: model-agnostic test in M1, Kubernetes policy in M2, drift-settings test in M3, promotion-rule tests and DAG import test in M4, cloud-safety checks in M5.
 
+Every milestone's "Done when" also includes a sources-of-truth sweep: check each pair below for agreement, add pairs the milestone created, and turn each inconsistency found into a mechanical check where possible, or log it in `agent-mistakes.md`.
+
+| Pair (same fact in two or more places) | Added in | Checked by |
+|---|---|---|
+| `pyproject.toml` ↔ `uv.lock` | M0 | CI: `uv sync --locked` |
+| MLflow address: `infra/mlflow/compose.yaml` ↔ `demo_models/*.py` ↔ `.claude/skills/where-were-we/scripts/status.sh` ↔ server configuration | M0 | sweep |
+| Model's `requirements.txt` in MLflow ↔ packages in its image | M1 | startup version check (to decide) |
+| Model names in `demo_models/*.py` ↔ build argument and configuration | M1 | sweep |
+| Python version in the Dockerfile ↔ `requires-python` in `pyproject.toml` | M1 | sweep |
+
 ## M0: Setup and demo models
 
 - Repository with a uv-managed project (`pyproject.toml`, `uv.lock`), CI, local `kind` cluster, MLflow server (docker-compose or in-cluster).
