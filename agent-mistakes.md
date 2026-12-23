@@ -40,3 +40,17 @@ Reviewed by the developer. Status: proposed → accepted (state where the fix we
 - Root cause: described a GitHub Actions setting from memory and left out its edge case. Related to the 2026-12-03 entry (tool behaviour stated without reading its definition).
 - Proposed permanent fix: rule for CLAUDE.md: "Before stating what a GitHub Actions setting guarantees, check its edge cases in GitHub's docs."
 - Status: proposed
+
+## 2026-12-23: Recommended a version check without looking at real versions
+- What happened: recommended a startup check comparing the model's requirements.txt with installed packages. Only later, gathering data for an explanation, found that installed torch reports `2.15.0+cpu` while the requirement says `2.15.0`, so a plain comparison gives a false mismatch.
+- How it was caught: developer review (asked for more background)
+- Root cause: the global two-sources rule was applied when explaining, not when recommending. The milestone-end sources-of-truth sweep and the CI integration test would catch it too, but only after the check was written.
+- Proposed permanent fix: rule for CLAUDE.md: "Before recommending logic that compares or parses values from two sources, print a real example of each side and show it in the recommendation."
+- Status: proposed
+
+## 2026-12-23: Weighed body vs header for model info without checking prior art
+- What happened: asked whether model-server should report the model name and version in the response body or a header, recommended the body, then the header, then the body again, before noticing that the Open Inference Protocol (KServe, Triton) uses the body.
+- How it was caught: developer review (asked what standard practice is)
+- Root cause: compared the options in the abstract instead of starting from what established serving systems do.
+- Proposed permanent fix: rule "Start from prior art" in the global CLAUDE.md, generalized beyond API design to any design choice.
+- Status: accepted (global `~/.claude/CLAUDE.md`, "Start from prior art", 2026-12-23)
