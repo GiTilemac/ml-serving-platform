@@ -63,7 +63,7 @@ Reviewed by the developer. Status: proposed → accepted (state where the fix we
 
 These encode this platform's design rules and infrastructure safety, not knowledge of an application domain. Add each check when the milestone that produces its input is reached, not before.
 
-- **Model-agnostic:** a CI integration test serves both demo models from the same image, changing only configuration. If either needs a code change, the design rule above is broken.
+- **Model-agnostic:** a CI integration test builds one image per demo model from the same Dockerfile and code, passing only the model name as build-time configuration, and serves both. If either needs a code change, the design rule above is broken.
 - **Kubernetes policy:** every Deployment has readiness and liveness probes and resource requests and limits; container images are pinned to a version or digest, never `latest`. A small script checks the rendered manifests.
 - **Promotion rule:** unit tests with fixture metrics. A challenger that is better on shifted data but worse on reference data is not promoted; one that is better on shifted data without regressing on reference data is. The tie and tolerance rules are the developer's decision.
 - **Drift settings from configuration:** thresholds, reference set and slice names are read from configuration or model metadata; a test changes a threshold in a config fixture and checks that the alert behaviour changes.
